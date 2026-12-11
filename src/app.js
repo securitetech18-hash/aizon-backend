@@ -15,7 +15,10 @@ export async function creerApp(db) {
     const app = express();
 
     app.use(cors({
-        origin: "http://localhost:5173"
+        origin: [
+            "http://localhost:5173",
+            "https://aizon-frontend.vercel.app"
+        ]
     }));
 
     // Autoriser la réception des données JSON

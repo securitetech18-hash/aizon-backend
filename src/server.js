@@ -2,22 +2,20 @@ import "dotenv/config";
 import { connecterDB } from "./config/database.js";
 import { creerApp } from "./app.js";
 
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 5000;
 
-async function demarrerServeur() {
-  try {
-    const db = await connecterDB();
+// Connexion à MongoDB
+const db = await connecterDB();
 
-    const app = await creerApp(db);
+// Création de l'application Express
+const app = await creerApp(db);
 
+// Exportation pour Vercel
+export default app;
+
+// Démarrage local uniquement
+if (process.env.VERCEL !== "1") {
     app.listen(PORT, () => {
-      console.log(`AIZON en ligne sur http://localhost:${PORT}`);
+        console.log(`AIZON en ligne sur http://localhost:${PORT}`);
     });
-
-  } catch (erreur) {
-    console.error("Erreur au démarrage :", erreur);
-    process.exit(1);
-  }
 }
-
-demarrerServeur();
