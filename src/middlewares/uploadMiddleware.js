@@ -3,29 +3,23 @@ import path from "path";
 import fs from "fs";
 import { fileURLToPath } from "url";
 
-// Récupérer le chemin du dossier actuel
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Créer le dossier de stockage des ordonnances
-const dossierOrdonnances = path.resolve(
-    __dirname,
-    "../../uploads/ordonnances"
-);
+// Vercel autorise l'écriture temporaire dans /tmp
+const dossierOrdonnances = process.env.VERCEL === "1"
+    ? "/tmp/ordonnances"
+    : path.resolve(__dirname, "../../uploads/ordonnances");
 
-fs.mkdirSync(dossierOrdonnances, { recursive: true });
-
-// Définir où et comment enregistrer les photos
 const stockage = multer.diskStorage({
-
     destination: (req, fichier, callback) => {
-        callback(null, dossierOrdonnances);
+        fs.mkdir(dossierOrdonnances, { recursive: true }, (erreur) => {
+            callback(erreur, dossierOrdonnances);
+        });
     },
 
     filename: (req, fichier, callback) => {
-
         const extension = path.extname(fichier.originalname).toLowerCase();
-
         const nomUnique =
             `ordonnance-${Date.now()}-${Math.round(Math.random() * 1E9)}${extension}`;
 
@@ -33,26 +27,16 @@ const stockage = multer.diskStorage({
     }
 });
 
-// Configurer Multer
 const upload = multer({
-
     storage: stockage,
-
     fileFilter: (req, fichier, callback) => {
-
         if (!fichier.mimetype.startsWith("image/")) {
-            return callback(
-                new Error("Seules les images sont autorisées.")
-            );
+            return callback(new Error("Seules les images sont autorisées."));
         }
 
         callback(null, true);
     },
-
-    limits: {
-        files: 10
-    }
+    limits: { files: 10 }
 });
 
-// Autoriser plusieurs photos
 export const envoyerPhotos = upload.array("photos", 10);
