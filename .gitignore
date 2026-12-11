@@ -1,0 +1,10 @@
+# Variables d'environnement
+.env
+.env.*
+!.env.example
+
+# Dépendances
+node_modules/
+
+# Photos des ordonnances
+uploads/
